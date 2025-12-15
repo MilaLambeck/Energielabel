@@ -113,11 +113,28 @@ const StartPage = () => {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value
+      };
+      
+      // Automatisch heeftDak instellen op basis van woningtype
+      if (name === 'woningtype') {
+        // Rijtjeshuis, hoekwoning, 2-onder-1-kap, vrijstaand hebben ALTIJD een dak
+        const heeftAltijdDak = ['Rijtjeshuis', 'Hoekwoning', '2-onder-1-kap', 'Vrijstaand'].includes(value);
+        if (heeftAltijdDak) {
+          newData.heeftDak = true;
+        }
+        // Bij appartementen/flats moet de gebruiker het zelf aangeven (default false)
+        if (['Appartement', 'Galerijflat', 'Portiekflat'].includes(value)) {
+          newData.heeftDak = false;
+        }
+      }
+      
+      return newData;
+    });
     
     // Zoek adressen bij typen in adresveld
     if (name === 'adres') {

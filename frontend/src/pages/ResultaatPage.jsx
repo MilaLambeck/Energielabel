@@ -6,7 +6,7 @@ const ResultaatPage = () => {
   const navigate = useNavigate();
   const { woningData, currentUser } = useApp();
   const [expandedOnderdeel, setExpandedOnderdeel] = useState(null);
-  const [expandedAdvies, setExpandedAdvies] = useState(false);
+  const [expandedAdvies, setExpandedAdvies] = useState(true);
 
   React.useEffect(() => {
     if (!currentUser) {
@@ -429,6 +429,14 @@ const ResultaatPage = () => {
 
   // ==================== RENDER ====================
 
+  // Scroll functie naar sectie
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   try {
     return (
       <div className="min-h-screen bg-gray-50 py-8 px-4">
@@ -453,8 +461,59 @@ const ResultaatPage = () => {
             </p>
           </div>
 
+          {/* Snelle Navigatie Knoppen */}
+          <div className="mb-8 bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">🚀 Ga snel naar:</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+              <button
+                onClick={() => scrollToSection('energielabel')}
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-100 hover:bg-purple-200 text-purple-900 rounded-lg font-semibold transition-all transform hover:scale-105"
+              >
+                <span className="text-xl">⚡</span>
+                <span>Mijn Label</span>
+              </button>
+              <button
+                onClick={() => scrollToSection('prioriteiten')}
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-900 rounded-lg font-semibold transition-all transform hover:scale-105"
+              >
+                <span className="text-xl">🎯</span>
+                <span>Top 3 Maatregelen</span>
+              </button>
+              <button
+                onClick={() => scrollToSection('analyse')}
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg font-semibold transition-all transform hover:scale-105"
+              >
+                <span className="text-xl">🏗️</span>
+                <span>Volledige Analyse</span>
+              </button>
+            </div>
+            
+            {/* Belangrijke Disclaimer - Direct zichtbaar */}
+            <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl flex-shrink-0">⚠️</span>
+                <div className="flex-1">
+                  <h4 className="font-bold text-yellow-900 mb-2">⚡ Belangrijk: Dit is GEEN officieel energielabel</h4>
+                  <div className="text-sm text-yellow-800 space-y-1">
+                    <p>
+                      Dit is een <strong>indicatieve berekening</strong> op basis van jouw ingevoerde gegevens. 
+                      Een <strong>officieel energielabel</strong> kan alleen door een <strong>gecertificeerd EP-adviseur</strong> worden afgegeven.
+                    </p>
+                    <p className="mt-2">
+                      <strong>Officieel label nodig?</strong> Ga naar{' '}
+                      <a href="https://www.ep-online.nl" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-yellow-900">
+                        www.ep-online.nl
+                      </a>
+                      {' '}voor een erkende EP-adviseur.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* 1️⃣ Dropdowns per Onderdeel */}
-          <div className="mb-8">
+          <div id="analyse" className="mb-8 scroll-mt-32">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">🏗️ Analyse per Onderdeel</h2>
             <p className="text-gray-600 mb-6">Klik op een onderdeel voor details, score en verbeteradvies</p>
             
@@ -582,10 +641,10 @@ const ResultaatPage = () => {
           </div>
 
           {/* 2️⃣ Totaalscore & Energielabel */}
-          <div className="card mb-8 bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-300">
+          <div id="energielabel" className="card mb-8 bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-300 scroll-mt-32">
             <div className="flex items-center justify-between mb-6">
               <div className="flex-1">
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">⚡ Jouw Energielabel</h2>
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">⚡ Jouw Indicatieve Energielabel</h2>
                 <p className="text-gray-700">{energielabel.beschrijving}</p>
               </div>
               <div className={`${energielabel.kleur} text-white rounded-lg px-8 py-6 text-center shadow-lg`}>
@@ -594,33 +653,107 @@ const ResultaatPage = () => {
               </div>
             </div>
 
+            {/* Uitleg Berekening */}
+            <div className="bg-white rounded-lg p-5 mb-6 border-l-4 border-purple-500">
+              <h3 className="font-bold text-gray-900 mb-3">📐 Wat betekent dit resultaat?</h3>
+              
+              <div className="space-y-3 text-sm text-gray-700">
+                <p>
+                  Het energielabel geeft aan hoe energiezuinig je woning is. Dit wordt uitgedrukt in het 
+                  <strong> primair fossiel energiegebruik</strong>, gemeten in <strong>kWh per m² gebruiksoppervlakte per jaar</strong> (kWh/m²·jr).
+                </p>
+                
+                <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                  <p className="font-semibold text-blue-900 mb-2">🔢 Berekening:</p>
+                  <p className="text-blue-800">
+                    Primair fossiel energiegebruik = <strong>{Math.round(totaalVerlies).toLocaleString()} kWh/jaar</strong> (totaal jaarlijks verlies) 
+                    ÷ <strong>{currentUser.gebruiksoppervlakte || 100} m²</strong> (gebruiksoppervlakte)
+                    = <strong>{Math.round(totaalVerlies / (currentUser.gebruiksoppervlakte || 100))} kWh/m²·jr</strong>
+                  </p>
+                </div>
+
+                <p>
+                  <strong>Let op:</strong> Dit primair fossiel energiegebruik is <strong>niet hetzelfde</strong> als je werkelijke energieverbruik. 
+                  Het is een genormeerde waarde die rekening houdt met de kwaliteit van je woning (isolatie, installaties) 
+                  onder standaard omstandigheden. Je daadwerkelijke verbruik hangt ook af van je gedrag, 
+                  het aantal bewoners en de buitentemperatuur.
+                </p>
+
+                <div className="bg-purple-50 p-3 rounded border border-purple-200">
+                  <p className="font-semibold text-purple-900 mb-1">Het energielabel volgt uit deze waarde:</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs mt-2">
+                    <div className="bg-green-600 text-white px-2 py-1 rounded text-center">A: 0-50</div>
+                    <div className="bg-lime-500 text-white px-2 py-1 rounded text-center">B: 51-75</div>
+                    <div className="bg-yellow-500 text-white px-2 py-1 rounded text-center">C: 76-100</div>
+                    <div className="bg-orange-500 text-white px-2 py-1 rounded text-center">D: 101-130</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs mt-2">
+                    <div className="bg-orange-600 text-white px-2 py-1 rounded text-center">E: 131-160</div>
+                    <div className="bg-red-600 text-white px-2 py-1 rounded text-center">F: 161-190</div>
+                    <div className="bg-red-700 text-white px-2 py-1 rounded text-center">G: > 190</div>
+                  </div>
+                  <p className="text-xs text-purple-700 mt-2 italic">
+                    *Waarden in kWh/m²·jr. Jouw berekende waarde: {Math.round(totaalVerlies / (currentUser.gebruiksoppervlakte || 100))} kWh/m²·jr → Label {energielabel.label}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Kerncijfers */}
             <div className="grid md:grid-cols-3 gap-4 mb-6">
               <div className="bg-white rounded-lg p-4">
-                <p className="text-sm text-gray-600 mb-1">Totaalscore</p>
-                <p className="text-3xl font-bold text-gray-900">{energielabel.totaalScore}/24</p>
-                <p className="text-xs text-gray-500">punten</p>
+                <p className="text-sm text-gray-600 mb-1">Primair fossiel energiegebruik</p>
+                <p className="text-3xl font-bold text-purple-600">{Math.round(totaalVerlies / (currentUser.gebruiksoppervlakte || 100))}</p>
+                <p className="text-xs text-gray-500">kWh/m²·jr</p>
               </div>
               <div className="bg-white rounded-lg p-4">
-                <p className="text-sm text-gray-600 mb-1">Jaarlijks verbruik</p>
+                <p className="text-sm text-gray-600 mb-1">Totaal jaarlijks verlies</p>
                 <p className="text-3xl font-bold text-orange-600">{Math.round(totaalVerlies).toLocaleString()}</p>
                 <p className="text-xs text-gray-500">kWh/jaar</p>
               </div>
               <div className="bg-white rounded-lg p-4">
-                <p className="text-sm text-gray-600 mb-1">Jaarlijkse kosten</p>
+                <p className="text-sm text-gray-600 mb-1">Geschatte jaarlijkse kosten</p>
                 <p className="text-3xl font-bold text-red-600">€{Math.round(totaalKosten).toLocaleString()}</p>
-                <p className="text-xs text-gray-500">/jaar</p>
+                <p className="text-xs text-gray-500">/jaar (€0,30/kWh)</p>
+              </div>
+            </div>
+
+            {/* Juridische Disclaimer */}
+            <div id="uitleg" className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 scroll-mt-32">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl">⚠️</span>
+                <div className="flex-1">
+                  <h4 className="font-bold text-yellow-900 mb-2">Belangrijke disclaimer</h4>
+                  <div className="text-sm text-yellow-800 space-y-2">
+                    <p>
+                      <strong>Dit is een indicatieve berekening</strong> op basis van de door jou ingevoerde gegevens. 
+                      Deze tool geeft een schatting van de energieprestatie van je woning.
+                    </p>
+                    <p>
+                      <strong>Dit is géén officieel geregistreerd energielabel.</strong> Een officieel energielabel 
+                      kan alleen worden afgegeven door een gecertificeerd EP-adviseur (Energie Prestatie adviseur) 
+                      na een volledige en gestandaardiseerde opname van je woning.
+                    </p>
+                    <p>
+                      <strong>Wil je een officieel energielabel?</strong> Neem contact op met een erkende EP-adviseur 
+                      via <a href="https://www.ep-online.nl" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-yellow-900">www.ep-online.nl</a>. 
+                      Alleen een officieel energielabel is geldig voor verkoop, verhuur of subsidieaanvragen.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* 3️⃣ Dropdown: Energielabel & Advies */}
             <button
+              id="prioriteiten"
               onClick={() => setExpandedAdvies(!expandedAdvies)}
-              className="w-full bg-white rounded-lg p-4 flex items-center justify-between hover:shadow-md transition group"
+              className="w-full bg-white rounded-lg p-4 flex items-center justify-between hover:shadow-md transition group scroll-mt-32"
             >
               <div className="flex items-center gap-3">
                 <span className="text-2xl">🎯</span>
                 <h3 className="text-xl font-bold text-gray-900 group-hover:text-primary-600 transition">
-                  Verbeteradvies & Prioriteiten
+                  Top 3 Aanbevolen Maatregelen
                 </h3>
               </div>
               <svg 

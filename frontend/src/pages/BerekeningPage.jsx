@@ -82,6 +82,12 @@ const BerekeningPage = () => {
             </div>
             <div className="flex gap-3">
               <button
+                onClick={() => navigate('/resultaat')}
+                className="btn-primary text-sm"
+              >
+                📊 Ga naar Label
+              </button>
+              <button
                 onClick={() => navigate('/')}
                 className="btn-secondary text-sm"
               >

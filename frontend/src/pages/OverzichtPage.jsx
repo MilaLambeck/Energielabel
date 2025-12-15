@@ -577,6 +577,55 @@ const OverzichtPage = () => {
                     );
                   })}
                 </tr>
+
+                {/* Rij 19: Aanbevolen Maatregelen (Top 3) */}
+                <tr className="border-b-2 border-gray-400 bg-green-50">
+                  <td className="p-3 font-bold text-gray-700 bg-green-100 sticky left-0 z-10">
+                    🎯 Top 3 Aanbevelingen
+                  </td>
+                  {data.map((row, idx) => {
+                    const result = calculateEstimatedLabel(row.onderdelen);
+                    const advies = generateAdvies(row.onderdelen, result);
+                    const top3 = advies.slice(0, 3);
+                    
+                    const prioriteitKleur = {
+                      'Zeer hoog': 'text-red-700 bg-red-100',
+                      'Hoog': 'text-orange-700 bg-orange-100',
+                      'Medium': 'text-yellow-700 bg-yellow-100',
+                      'Laag': 'text-blue-700 bg-blue-100'
+                    };
+
+                    return (
+                      <td key={idx} className="p-3 text-left align-top">
+                        {top3.length > 0 ? (
+                          <div className="space-y-2">
+                            {top3.map((item, i) => (
+                              <div key={i} className="text-xs border-l-2 border-green-500 pl-2">
+                                <div className="flex items-center gap-1 mb-1">
+                                  <span className="font-bold text-gray-700">#{i + 1}</span>
+                                  <span className={`px-2 py-0.5 rounded text-xs font-semibold ${prioriteitKleur[item.prioriteit]}`}>
+                                    {item.prioriteit}
+                                  </span>
+                                </div>
+                                <div className="font-semibold text-gray-800">{item.onderdeel}</div>
+                                <div className="text-gray-600 mt-1">{item.advies}</div>
+                                <div className="mt-1">
+                                  <span className="inline-block px-2 py-0.5 bg-gray-200 rounded text-xs">
+                                    Impact: {item.impact}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-xs text-green-700 text-center">
+                            ✅ Geen dringende maatregelen
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
               </tbody>
             </table>
           </div>

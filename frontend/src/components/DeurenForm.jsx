@@ -10,8 +10,30 @@ const DeurenForm = ({ onSave, onNext }) => {
     if (woningData.deuren?.deuren) {
       setDeuren(woningData.deuren.deuren);
     } else {
-      // Start met 1 deur standaard
-      addDeur();
+      // Start met voordeur en achterdeur standaard
+      const voordeur = {
+        id: Date.now(),
+        naam: 'Voordeur',
+        aantal: 1,
+        breedte: '1.0',
+        hoogte: '2.1',
+        deurType: '',
+        beglazingType: 'Geen glas',
+        beglazingOppervlakte: '0',
+        uValue: '',
+      };
+      const achterdeur = {
+        id: Date.now() + 1,
+        naam: 'Achterdeur',
+        aantal: 1,
+        breedte: '1.0',
+        hoogte: '2.1',
+        deurType: '',
+        beglazingType: 'Geen glas',
+        beglazingOppervlakte: '0',
+        uValue: '',
+      };
+      setDeuren([voordeur, achterdeur]);
     }
   }, [woningData]);
 
@@ -33,9 +55,21 @@ const DeurenForm = ({ onSave, onNext }) => {
   ];
 
   const addDeur = () => {
+    // Bepaal naam op basis van aantal deuren
+    let naam;
+    if (deuren.length === 0) {
+      naam = 'Voordeur';
+    } else if (deuren.length === 1) {
+      naam = 'Achterdeur';
+    } else if (deuren.length === 2) {
+      naam = 'Andere buitendeur';
+    } else {
+      naam = `Deur ${deuren.length + 1}`;
+    }
+    
     const newDeur = {
       id: Date.now(),
-      naam: `Deur ${deuren.length + 1}`,
+      naam: naam,
       aantal: 1,
       breedte: '1.0',
       hoogte: '2.1',

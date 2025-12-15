@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const { currentUser, setCurrentUser, isAdmin } = useApp();
+  const { currentUser, setCurrentUser, loadUserData, isAdmin } = useApp();
   const [loginUsername, setLoginUsername] = useState('');
   const [showLogin, setShowLogin] = useState(false);
   const [loginError, setLoginError] = useState('');
@@ -28,8 +28,9 @@ const HomePage = () => {
       
       if (response.ok) {
         const userData = await response.json();
-        setCurrentUser(userData);
-        localStorage.setItem('currentUser', JSON.stringify(userData));
+        
+        // Laad ALLE data van de gebruiker (inclusief woningdata)
+        await loadUserData(userData.username);
         
         // Admin gaat naar overzicht, anderen naar berekenen
         if (userData.username === 'admin') {
